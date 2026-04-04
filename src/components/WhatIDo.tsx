@@ -87,20 +87,22 @@ const WhatIDo = () => {
             <div className="what-corner"></div>
 
             <div className="what-content-in">
-              <h3>AI & AUTOMATION</h3>
-              <h4>Workflow Intelligence for Organizations</h4>
+              <h3>FRONTEND &amp; UI/UX</h3>
+              <h4>Interfaces, systems &amp; motion</h4>
               <p>
-                AI specialist helping organizations automate workflows—internal ops
-                and customer-facing—so teams ship faster with less manual work.
+                Building responsive UIs with React and modern JavaScript, translating
+                Figma and design systems into production-ready components—with
+                attention to usability, accessibility, and polish.
               </p>
               <h5>Skillset & tools</h5>
               <div className="what-content-flex">
-                <div className="what-tags">LLMs &amp; agents</div>
-                <div className="what-tags">Workflow design</div>
-                <div className="what-tags">RAG &amp; retrieval</div>
-                <div className="what-tags">Evals &amp; guardrails</div>
-                <div className="what-tags">Integrations</div>
-                <div className="what-tags">Product strategy</div>
+                <div className="what-tags">React.js</div>
+                <div className="what-tags">Responsive design</div>
+                <div className="what-tags">HTML &amp; CSS</div>
+                <div className="what-tags">JavaScript</div>
+                <div className="what-tags">Redux</div>
+                <div className="what-tags">Figma</div>
+                <div className="what-tags">Design systems</div>
               </div>
               <div className="what-arrow"></div>
             </div>
@@ -124,21 +126,22 @@ const WhatIDo = () => {
             </div>
             <div className="what-corner"></div>
             <div className="what-content-in">
-              <h3>BUILD &amp; SCALE</h3>
-              <h4>Shipping AI in Production</h4>
+              <h3>ANIMATION &amp; APIS</h3>
+              <h4>Motion, backends &amp; integration</h4>
               <p>
-                I build the systems behind it: APIs, data, voice/real-time, and
-                full-stack products—production-ready, not slide decks.
+                Layering GSAP and CSS micro-interactions on top of solid
+                architecture—plus Node.js and Express for REST APIs and smooth
+                frontend–backend communication.
               </p>
               <h5>Skillset & tools</h5>
               <div className="what-content-flex">
+                <div className="what-tags">GSAP</div>
+                <div className="what-tags">CSS animations</div>
                 <div className="what-tags">Node.js</div>
-                <div className="what-tags">Python</div>
-                <div className="what-tags">REST &amp; real-time APIs</div>
-                <div className="what-tags">PostgreSQL</div>
-                <div className="what-tags">MongoDB</div>
-                <div className="what-tags">React</div>
-                <div className="what-tags">Cloud &amp; infra</div>
+                <div className="what-tags">Express.js</div>
+                <div className="what-tags">REST APIs</div>
+                <div className="what-tags">Git</div>
+                <div className="what-tags">C++</div>
               </div>
               <div className="what-arrow"></div>
             </div>
