@@ -1,16 +1,29 @@
 import { useState, useCallback } from "react";
 import "./styles/Work.css";
 import WorkImage from "./WorkImage";
-import { MdArrowBack, MdArrowForward } from "react-icons/md";
+import CaseStudy from "./CaseStudy";
+import { cocaColaCaseStudy, type CaseStudy as CaseStudyData } from "../data/caseStudies";
+import { MdArrowBack, MdArrowForward, MdArrowOutward, MdMenuBook } from "react-icons/md";
 
-const projects = [
+interface Project {
+  title: string;
+  category: string;
+  tools: string;
+  image?: string;
+  cover?: "coca-cola";
+  link?: string;
+  caseStudy?: CaseStudyData;
+}
+
+const projects: Project[] = [
   {
-    title: "Visual Studio Landing Page (But Better)",
-    category: "Interactive landing · React, GSAP, Express",
+    title: "Coca-Cola — 3D Brand Experience",
+    category: "Scroll-driven WebGL story · React, Three.js, GSAP",
     tools:
-      "GSAP scroll effects, custom cursors, authentication with Node.js & Express",
-    image: "/images/react2.webp",
-    link: "https://github.com/sidharthpandita1",
+      "A drag-to-spin can that morphs into Pepsi, masked per-word text reveals, and a finale that rebuilds a photo from ~1,800 projected 3D plates — Draco-compressed and render-on-demand.",
+    cover: "coca-cola",
+    caseStudy: cocaColaCaseStudy,
+    link: cocaColaCaseStudy.live,
   },
   {
     title: "Interactive Chatbot",
@@ -22,9 +35,42 @@ const projects = [
   },
 ];
 
+const CocaColaCover = ({ onOpen }: { onOpen: () => void }) => (
+  <button
+    className="cc-cover"
+    onClick={onOpen}
+    data-cursor="disable"
+    aria-label="Open the Coca-Cola case study"
+  >
+    <div className="cc-cover-glow" />
+    <div className="cc-cover-bubbles" aria-hidden="true">
+      {[...Array(10)].map((_, i) => (
+        <span key={i} className={`cc-bub cc-bub-${i + 1}`} />
+      ))}
+    </div>
+
+    <div className="cc-can">
+      <span className="cc-can-lid" />
+      <span className="cc-can-body">
+        <span className="cc-can-stripe" />
+        <span className="cc-can-logo">Coca-Cola</span>
+      </span>
+      <span className="cc-can-shine" />
+    </div>
+
+    <div className="cc-cover-foot">
+      <span className="cc-cover-badge">Case Study</span>
+      <span className="cc-cover-cta">
+        Read case study <MdArrowOutward />
+      </span>
+    </div>
+  </button>
+);
+
 const Work = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [activeCase, setActiveCase] = useState<CaseStudyData | null>(null);
 
   const goToSlide = useCallback(
     (index: number) => {
@@ -91,21 +137,48 @@ const Work = () => {
                       </div>
                       <div className="carousel-details">
                         <h4>{project.title}</h4>
-                        <p className="carousel-category">
-                          {project.category}
-                        </p>
+                        <p className="carousel-category">{project.category}</p>
                         <div className="carousel-tools">
                           <span className="tools-label">Tools & Features</span>
                           <p>{project.tools}</p>
                         </div>
+
+                        {project.caseStudy && (
+                          <div className="carousel-cta-row">
+                            <button
+                              className="carousel-cta"
+                              onClick={() => setActiveCase(project.caseStudy!)}
+                              data-cursor="disable"
+                            >
+                              <MdMenuBook /> Read case study
+                            </button>
+                            {project.link && (
+                              <a
+                                className="carousel-cta carousel-cta-ghost"
+                                href={project.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-cursor="disable"
+                              >
+                                Live demo <MdArrowOutward />
+                              </a>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                     <div className="carousel-image-wrapper">
-                      <WorkImage
-                        image={project.image}
-                        alt={project.title}
-                        link={project.link}
-                      />
+                      {project.cover === "coca-cola" ? (
+                        <CocaColaCover
+                          onOpen={() => setActiveCase(project.caseStudy!)}
+                        />
+                      ) : (
+                        <WorkImage
+                          image={project.image!}
+                          alt={project.title}
+                          link={project.link}
+                        />
+                      )}
                     </div>
                   </div>
                 </div>
@@ -128,6 +201,10 @@ const Work = () => {
           </div>
         </div>
       </div>
+
+      {activeCase && (
+        <CaseStudy data={activeCase} onClose={() => setActiveCase(null)} />
+      )}
     </div>
   );
 };
