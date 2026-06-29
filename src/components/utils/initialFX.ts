@@ -35,21 +35,6 @@ export function initialFX() {
 
   let TextProps = { type: "chars,lines", linesClass: "split-h2" };
 
-  var landingText2 = new SplitText(".landing-h2-info", TextProps);
-  gsap.fromTo(
-    landingText2.chars,
-    { opacity: 0, y: 80, filter: "blur(5px)" },
-    {
-      opacity: 1,
-      duration: 1.2,
-      filter: "blur(0px)",
-      ease: "power3.inOut",
-      y: 0,
-      stagger: 0.025,
-      delay: 0.3,
-    }
-  );
-
   gsap.fromTo(
     ".landing-info-h2",
     { opacity: 0, y: 30 },
@@ -72,65 +57,44 @@ export function initialFX() {
     }
   );
 
-  var landingText3 = new SplitText(".landing-h2-info-1", TextProps);
   var landingText4 = new SplitText(".landing-h2-1", TextProps);
   var landingText5 = new SplitText(".landing-h2-2", TextProps);
 
-  LoopText(landingText2, landingText3);
   LoopText(landingText4, landingText5);
 }
 
-function LoopText(Text1: SplitText, Text2: SplitText) {
-  var tl = gsap.timeline({ repeat: -1, repeatDelay: 1 });
-  const delay = 4;
-  const delay2 = delay * 2 + 1;
+// Cleanly cycles two stacked words: the active word slides up and fades out
+// while the next slides in from below, strictly concurrently, so one word is
+// always on screen — there is never an empty gap. The pause between swaps is a
+// real timeline gap ("+=hold"), during which the visible word simply stays put.
+function LoopText(TextA: SplitText, TextB: SplitText) {
+  const hold = 1.4; // seconds a word stays fully visible before swapping
+  const dur = 0.7; // crossfade duration
+  const ease = "power3.inOut";
+  const stagger = 0.04;
 
-  tl.fromTo(
-    Text2.chars,
-    { opacity: 0, y: 80 },
-    {
-      opacity: 1,
-      duration: 1.2,
-      ease: "power3.inOut",
-      y: 0,
-      stagger: 0.1,
-      delay: delay,
-    },
-    0
-  )
-    .fromTo(
-      Text1.chars,
-      { y: 80 },
-      {
-        duration: 1.2,
-        ease: "power3.inOut",
-        y: 0,
-        stagger: 0.1,
-        delay: delay2,
-      },
-      1
-    )
-    .fromTo(
-      Text1.chars,
-      { y: 0 },
-      {
-        y: -80,
-        duration: 1.2,
-        ease: "power3.inOut",
-        stagger: 0.1,
-        delay: delay,
-      },
-      0
-    )
-    .to(
-      Text2.chars,
-      {
-        y: -80,
-        duration: 1.2,
-        ease: "power3.inOut",
-        stagger: 0.1,
-        delay: delay2,
-      },
-      1
+  gsap.set(TextA.chars, { yPercent: 0, opacity: 1 });
+  gsap.set(TextB.chars, { yPercent: 110, opacity: 0 });
+
+  const crossfade = (
+    tl: gsap.core.Timeline,
+    out: SplitText,
+    incoming: SplitText
+  ) => {
+    // Start the swap `hold` seconds after the previous step ends.
+    tl.to(
+      out.chars,
+      { yPercent: -110, opacity: 0, duration: dur, ease, stagger },
+      `+=${hold}`
+    ).fromTo(
+      incoming.chars,
+      { yPercent: 110, opacity: 0 },
+      { yPercent: 0, opacity: 1, duration: dur, ease, stagger },
+      "<" // exactly concurrent with the outgoing word
     );
+  };
+
+  const tl = gsap.timeline({ repeat: -1 });
+  crossfade(tl, TextA, TextB);
+  crossfade(tl, TextB, TextA);
 }

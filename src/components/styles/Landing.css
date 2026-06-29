@@ -228,11 +228,6 @@
   letter-spacing: 2px;
 }
 
-.landing-h2-info-1 {
-  position: absolute;
-  top: 0;
-}
-
 h2.landing-info-h2 {
   color: #14b8a6;
   font-size: 42px;
@@ -244,22 +239,27 @@ h2.landing-info-h2 {
   margin-left: -5px;
 }
 
+/* Single-line clipped box so the inactive word is hidden, never overlapping.
+   Higher specificity (.landing-info h2.landing-info-h2) to win over the
+   generic `.landing-info h2` rules at every breakpoint. */
+.landing-info h2.landing-info-h2 {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2em;
+  overflow: hidden;
+  margin: 0 0 0 -5px;
+}
+
+/* Both words stack in the same spot; the GSAP cycle slides/fades between
+   them. Percentage-based transforms keep it correct at any font size. */
+.landing-h2-1,
 .landing-h2-2 {
   position: absolute;
   top: 0;
-}
-
-.landing-info-h2::after {
-  content: "";
-  position: absolute;
-  width: 100%;
-  height: 120%;
-  z-index: 3;
-  background-image: linear-gradient(0deg,
-      var(--backgroundColor) 40%,
-      rgba(0, 0, 0, 0) 110%);
-  top: 0;
   left: 0;
+  margin: 0;
+  white-space: nowrap;
+  will-change: transform;
 }
 
 @media screen and (min-width: 500px) {
