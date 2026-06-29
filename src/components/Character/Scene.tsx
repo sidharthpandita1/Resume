@@ -32,7 +32,9 @@ const Scene = () => {
         antialias: true,
       });
       renderer.setSize(container.width, container.height);
-      renderer.setPixelRatio(window.devicePixelRatio);
+      // Cap pixel ratio: on retina/4K screens devicePixelRatio is 2–3, which
+      // renders 4–9x the fragments for no visible gain. 2 is the sweet spot.
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
       canvasDiv.current.appendChild(renderer.domElement);
@@ -111,8 +113,24 @@ const Scene = () => {
         landingDiv.addEventListener("touchstart", onTouchStart);
         landingDiv.addEventListener("touchend", onTouchEnd);
       }
+      // Pause expensive per-frame work (head rotation + GPU render) when the
+      // character is scrolled out of view. The character lives in the landing
+      // section, so it's off-screen for most of the page.
+      let isVisible = true;
+      const visibilityObserver = new IntersectionObserver(
+        ([entry]) => {
+          isVisible = entry.isIntersecting;
+        },
+        { threshold: 0.01 }
+      );
+      visibilityObserver.observe(canvasDiv.current);
+
       const animate = () => {
         requestAnimationFrame(animate);
+        // Always drain the clock so delta stays per-frame and the animation
+        // doesn't jump when scrolling back into view.
+        const delta = clock.getDelta();
+        if (!isVisible) return;
         if (headBone) {
           handleHeadRotation(
             headBone,
@@ -124,7 +142,6 @@ const Scene = () => {
           );
           light.setPointLight(screenLight);
         }
-        const delta = clock.getDelta();
         if (mixer) {
           mixer.update(delta);
         }
@@ -135,6 +152,7 @@ const Scene = () => {
         cancelled = true;
         progress.stop();
         clearTimeout(debounce);
+        visibilityObserver.disconnect();
         scene.clear();
         renderer.dispose();
         window.removeEventListener("resize", () =>

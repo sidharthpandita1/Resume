@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Environment, ContactShadows } from "@react-three/drei";
-import { GLTFLoader } from "three-stdlib";
+import { GLTFLoader, DRACOLoader } from "three-stdlib";
 import * as THREE from "three";
 import { useLoading } from "../context/LoadingProvider";
 import "./styles/PCSection.css";
@@ -45,7 +45,11 @@ function PCScene({
   // Load model
   useEffect(() => {
     let cancelled = false;
-    new GLTFLoader().load(
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath("/draco/");
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+    loader.load(
       "/models/PC.glb",
       (gltf) => {
         if (cancelled) return;
@@ -67,7 +71,10 @@ function PCScene({
       undefined,
       (err) => console.error("PC.glb load error:", err)
     );
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      dracoLoader.dispose();
+    };
   }, []);
 
   // Swap screen texture based on which spec is active
@@ -169,7 +176,21 @@ const PCSection = () => {
   const { isLoading } = useLoading();
   const [activeSpec, setActiveSpec] = useState<ActiveSpec>(null);
   const [controlCamera, setControlCamera] = useState(false);
+  const [inView, setInView] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const returnTimer = useRef<ReturnType<typeof setTimeout>>();
+
+  // Only run the WebGL render loop while the PC canvas is on screen.
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const zoomedIn = activeSpec !== null;
 
@@ -195,6 +216,7 @@ const PCSection = () => {
     <div className="pc-section">
       <div className="pc-inner section-container">
         <div
+          ref={wrapperRef}
           className={`pc-canvas-wrapper${zoomedIn ? " pc-canvas-zoomed" : ""}`}
           onClick={zoomedIn ? deactivate : undefined}
         >
@@ -205,6 +227,8 @@ const PCSection = () => {
             <Canvas
               camera={{ position: [0, 0, 5], fov: 50 }}
               gl={{ alpha: true, antialias: true }}
+              dpr={[1, 2]}
+              frameloop={inView ? "always" : "never"}
               className="pc-canvas"
             >
               <ambientLight intensity={0.6} />
